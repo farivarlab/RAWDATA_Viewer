@@ -27,7 +27,11 @@ Captured from a Siemens phantom test file. Local paths and identifying fields ar
 
 **Windows:** download `RawMRIDataExplorer-<version>-windows-x64-setup.exe` from the [latest release](https://github.com/farivarlab/RAWDATA_Viewer/releases/latest) and run it. It installs for the current user without administrator rights (an all-users install is offered), adds a Start-menu shortcut, and can add the viewer to the **Open with** menu for `.dat` files. No Python installation is needed. The build is not code-signed yet, so SmartScreen may ask you to confirm (**More info → Run anyway**).
 
-Package managers, once the tap and bucket are published:
+**macOS (Apple silicon):** download `RawMRIDataExplorer-<version>-macos-arm64.dmg`, open it, and drag **Raw MRI Data Explorer** into **Applications**. The app is not notarized yet, so the first launch is blocked: open **System Settings → Privacy & Security** and choose **Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Raw MRI Data Explorer.app"`). Finder's **Open With** menu lists the app for `.dat` files.
+
+**Linux (x86-64):** download `RawMRIDataExplorer-<version>-linux-x86_64.tar.gz`, extract it, and run `./install.sh` inside the folder. It installs into `~/.local` (no root needed), adds an applications-menu entry and the `raw-mri-data-explorer` command; `./install.sh --uninstall` removes it. You can also run `app/raw-mri-data-explorer` directly without installing. Qt needs the usual desktop libraries; on Debian/Ubuntu, `sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0` covers a minimal system. Built on Ubuntu 22.04, so glibc 2.35 or newer is required.
+
+Package managers:
 
 ```sh
 # macOS (Homebrew)

@@ -25,15 +25,17 @@ def main(argv=None) -> int:
         from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QApplication
         from .qt_theme import apply_theme
-        from .qt_branding import application_icon, update_windows_icon
+        from .qt_branding import application_icon, update_windows_icon, windows_icon_refresh_enabled
         from .preferences import open_settings, saved_theme
 
         app = QApplication.instance() or QApplication(sys.argv[:1])
+        file_opener = _install_file_open_handler(app)
         app.setApplicationName("Raw MRI Data Explorer")
         app.setOrganizationName("Local Imaging Tools")
         icon = application_icon()
         app.setWindowIcon(icon)
-        update_windows_icon(icon)
+        if windows_icon_refresh_enabled():
+            update_windows_icon(icon)
         app.setStyle("Fusion")
         settings = open_settings()
         theme = args.theme or saved_theme(settings)
@@ -46,6 +48,7 @@ def main(argv=None) -> int:
         window = MainWindow(theme=theme, settings=settings)
         window.show_startup(windowed=args.windowed)
         splash.finish(window)
+        file_opener.attach(window)
         if args.file:
             QTimer.singleShot(0, lambda: window.open_path(args.file))
         return app.exec()
@@ -54,6 +57,41 @@ def main(argv=None) -> int:
             splash.close()
         report_startup_error(error)
         return 1
+
+
+def _install_file_open_handler(app):
+    """Route macOS Finder "Open With" requests (QFileOpenEvent) to the window.
+
+    Finder delivers the file as an application event rather than argv, and it
+    can arrive while the splash is showing, so the path is held until the
+    main window exists.
+    """
+    from PySide6.QtCore import QEvent, QObject, QTimer
+
+    class FileOpenHandler(QObject):
+        def __init__(self):
+            super().__init__(app)
+            self.window = None
+            self.pending = None
+
+        def attach(self, window):
+            self.window = window
+            if self.pending:
+                path, self.pending = self.pending, None
+                QTimer.singleShot(0, lambda: window.open_path(path))
+
+        def eventFilter(self, watched, event):
+            if event.type() == QEvent.Type.FileOpen and event.file():
+                if self.window is None:
+                    self.pending = event.file()
+                else:
+                    self.window.open_path(event.file())
+                return True
+            return False
+
+    handler = FileOpenHandler()
+    app.installEventFilter(handler)
+    return handler
 
 
 if __name__ == "__main__":

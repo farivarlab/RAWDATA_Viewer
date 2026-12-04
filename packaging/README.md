@@ -3,6 +3,8 @@
 | Platform | Channel | Source artifact |
 | --- | --- | --- |
 | Windows | Installer (Inno Setup) | `RawMRIDataExplorer-<version>-windows-x64-setup.exe` |
+| macOS (Apple silicon) | Disk image | `RawMRIDataExplorer-<version>-macos-arm64.dmg` (PyInstaller `.app`) |
+| Linux (x86-64) | Tarball + `install.sh` | `RawMRIDataExplorer-<version>-linux-x86_64.tar.gz` (PyInstaller folder) |
 | macOS (and Linux) | Homebrew tap `farivarlab/tap` | `raw_mri_data_explorer-<version>.tar.gz` (sdist) |
 | Windows | Scoop bucket `farivarlab` | `RawMRIDataExplorer-<version>-windows-x64.zip` (PyInstaller bundle) |
 | Any | `pip install` | wheel / sdist |
@@ -20,37 +22,45 @@ is a Git repo of JSON manifests, the same way a tap is a Git repo of formulae).
      test, zips it, and wraps it in the Inno Setup installer
      (`packaging/windows/installer.iss`), which is then silently installed,
      launched, and uninstalled;
+   - builds the macOS `.app` (icon from `tools/make_icons.py` + `iconutil`),
+     launches it, and wraps it in a `.dmg`;
+   - builds the Linux app folder on Ubuntu 22.04, packs it with the desktop
+     entry, icons and `packaging/linux/install.sh`, then installs it into a
+     scratch `$HOME`, launches it, and uninstalls it;
    - installs the Homebrew formula on macOS from the fresh sdist and runs
      `brew test` (informational; it does not block the release);
    - creates a **draft** GitHub release with every artifact, `SHA256SUMS.txt`,
      and the filled-in `raw-mri-data-explorer.rb` and `raw-mri-data-explorer.json`.
+   Run the workflow manually without a tag (Actions → Release → Run workflow,
+   on any branch) for a dry run: everything is built and tested and kept as
+   workflow artifacts, but no release is created.
 4. Review the draft release and publish it. The download URLs in the formula
    and manifest only work once the release is public.
 5. Copy the rendered files into the distribution repos (below).
 
-## One-time setup of the tap and bucket
+## Tap and bucket
 
-Create two public repos under the `farivarlab` organization:
+The distribution repos are
+[farivarlab/homebrew-tap](https://github.com/farivarlab/homebrew-tap) and
+[farivarlab/scoop-bucket](https://github.com/farivarlab/scoop-bucket). After
+publishing a release, copy its rendered files into them and push; each repo's
+CI then installs the new version to check it.
 
-- **`homebrew-tap`**: put the rendered formula at `Formula/raw-mri-data-explorer.rb`.
-  Users install with:
+- `raw-mri-data-explorer.rb` → `homebrew-tap/Formula/raw-mri-data-explorer.rb`
 
   ```sh
   brew install farivarlab/tap/raw-mri-data-explorer
-  raw-mri-data-explorer path/to/meas.dat
   ```
 
-- **`scoop-bucket`**: put the rendered manifest at `bucket/raw-mri-data-explorer.json`.
-  Users install with:
+- `raw-mri-data-explorer.json` → `scoop-bucket/bucket/raw-mri-data-explorer.json`
 
   ```powershell
   scoop bucket add farivarlab https://github.com/farivarlab/scoop-bucket
   scoop install farivarlab/raw-mri-data-explorer
   ```
 
-  Scoop adds a Start-menu shortcut. The manifest's `checkver`/`autoupdate`
-  blocks let `scoop`'s Excavator action, or a maintainer running
-  `checkver.ps1 -u`, pick up later releases without editing by hand.
+  The manifest's `checkver`/`autoupdate` blocks also let Scoop's
+  `checkver.ps1 -u` pick up a new release on its own.
 
 ## Local builds
 
@@ -74,6 +84,12 @@ Create two public repos under the `farivarlab` organization:
   PyPI wheels into a private virtualenv under the Cellar. That is fine for a
   tap but not accepted by homebrew-core.
 - The Windows bundle is unsigned, so SmartScreen may warn on first launch.
+  The macOS app is ad-hoc signed by PyInstaller but not notarized, so
+  Gatekeeper blocks the first launch until the user allows it in System
+  Settings. Notarization needs an Apple Developer ID and can be added to the
+  `macos-bundle` job.
+- macOS builds are Apple silicon only; an Intel build would need an x86-64
+  runner (or a universal2 Python) in the matrix.
   Code signing (e.g. Azure Trusted Signing) can be added to the
   `windows-bundle` job later.
 - A winget manifest would need an installer (MSI/MSIX/Inno Setup) rather than

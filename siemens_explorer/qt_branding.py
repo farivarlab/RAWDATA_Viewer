@@ -5,6 +5,7 @@ from functools import lru_cache
 import hashlib
 import os
 import struct
+import sys
 import tempfile
 
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice, QSize, Qt
@@ -45,6 +46,16 @@ def application_icon() -> QIcon:
         return QIcon(_icon_from_svg(logo_file().read_bytes()))
     except (OSError, ValueError):
         return QIcon(_icon_from_svg((RESOURCE_DIRECTORY / "app-icon.svg").read_bytes()))
+
+
+def windows_icon_refresh_enabled() -> bool:
+    """Regenerate app.ico only for Windows source checkouts.
+
+    The ICO keeps project-folder shortcuts current. Frozen builds embed their
+    icon at build time, and writing into a signed macOS app bundle would
+    invalidate its signature, so other platforms and installed apps skip it.
+    """
+    return os.name == "nt" and not getattr(sys, "frozen", False)
 
 
 def update_windows_icon(icon):
