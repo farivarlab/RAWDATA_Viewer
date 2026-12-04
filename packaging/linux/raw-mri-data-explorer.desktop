@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Raw MRI Data Explorer
+GenericName=MRI Raw Data Viewer
+Comment=Explore Siemens MRI Twix raw data (.dat)
+Exec=raw-mri-data-explorer %f
+Icon=raw-mri-data-explorer
+Terminal=false
+Categories=Science;MedicalSoftware;Graphics;Viewer;
+Keywords=MRI;Siemens;Twix;k-space;raw data;
+StartupWMClass=raw-mri-data-explorer

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "raw-mri-data-explorer"
-version = "0.2.0"
+version = "0.3.0"
 description = "A native Qt desktop explorer for Siemens MRI Twix raw data"
 readme = "README.md"
 requires-python = ">=3.10"

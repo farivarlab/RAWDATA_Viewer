@@ -29,7 +29,7 @@ from .qt_counters import CounterSlider
 from .qt_wheel import WheelSlider
 from .qt_chrome import ClassicDockWidget as QDockWidget, ClassicTitleBar, install_native_frame, native_frame_event
 from .qt_dialogs import QFileDialog, QMessageBox
-from .qt_branding import application_icon, logo_file, update_windows_icon
+from .qt_branding import application_icon, logo_file, update_windows_icon, windows_icon_refresh_enabled
 from .qt_glyphs import GLYPH_NAMES, clear_glyph_cache, glyph_icon
 from .qt_blocks import DataBlocksView
 from .qt_plots import PreviewView, SignalView
@@ -1806,7 +1806,8 @@ class MainWindow(QMainWindow):
                 dock.setWindowIcon(icon)
             if self.measurement_tree.topLevelItemCount():
                 self.measurement_tree.topLevelItem(0).setIcon(0, icon)
-            update_windows_icon(icon)
+            if windows_icon_refresh_enabled():
+                update_windows_icon(icon)
             self._message("Appearance assets reloaded")
 
     def _update_close_icon(self):
