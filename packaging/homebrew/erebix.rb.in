@@ -1,16 +1,20 @@
 # Homebrew formula template. The release workflow fills in the version and
-# sdist checksum placeholders and attaches the finished raw-mri-data-explorer.rb
-# to the GitHub release; copy it into Formula/ of the farivarlab/homebrew-tap repo.
+# sdist checksum placeholders and attaches the finished erebix.rb to the GitHub
+# release; copy it into Formula/ of the farivarlab/homebrew-tap repo.
 #
-#   brew install farivarlab/tap/raw-mri-data-explorer
+#   brew install farivarlab/tap/erebix
+#
+# Up to 0.3 this formula was called raw-mri-data-explorer. The tap's
+# formula_renames.json maps that name to erebix, so `brew upgrade` moves
+# existing installs to the new name.
 #
 # PySide6, NumPy, pandas and h5py are installed from their PyPI binary wheels
 # into a private virtualenv, so the formula belongs in a tap rather than
 # homebrew-core (which requires every dependency to be built from source).
-class RawMriDataExplorer < Formula
-  desc "Native Qt desktop explorer for Siemens MRI Twix raw data"
+class Erebix < Formula
+  desc "Siemens Twix raw data viewer (formerly Raw MRI Data Explorer)"
   homepage "https://github.com/farivarlab/RAWDATA_Viewer"
-  url "https://github.com/farivarlab/RAWDATA_Viewer/releases/download/v@VERSION@/raw_mri_data_explorer-@VERSION@.tar.gz"
+  url "https://github.com/farivarlab/RAWDATA_Viewer/releases/download/v@VERSION@/erebix-@VERSION@.tar.gz"
   sha256 "@SDIST_SHA256@"
   license "MIT"
 
@@ -20,18 +24,18 @@ class RawMriDataExplorer < Formula
     python = Formula["python@3.12"].opt_bin/"python3.12"
     system python, "-m", "venv", libexec
     system libexec/"bin/python", "-m", "pip", "install", "--no-cache-dir", "--disable-pip-version-check", buildpath
-    bin.install_symlink libexec/"bin/raw-mri-data-explorer"
+    bin.install_symlink libexec/"bin/erebix"
   end
 
   def caveats
     <<~EOS
       Launch the viewer from a terminal:
-        raw-mri-data-explorer [path/to/meas.dat]
+        erebix [path/to/meas.dat]
     EOS
   end
 
   test do
     system libexec/"bin/python", "-c", "import siemens_explorer.twix, siemens_explorer.reconstruction"
-    assert_match "Siemens", shell_output("#{bin}/raw-mri-data-explorer --help")
+    assert_match "Siemens", shell_output("#{bin}/erebix --help")
   end
 end

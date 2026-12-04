@@ -8,7 +8,7 @@ import sys
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Native Qt explorer for Siemens MRI Twix .dat files.")
+    parser = argparse.ArgumentParser(description="Erebix: native Qt viewer for Siemens MRI Twix .dat raw data files.")
     parser.add_argument("file", nargs="?", type=Path, help="Optional .dat file to open")
     parser.add_argument("--theme", choices=("cockpit", "modern-light", "light", "dark"), help="Override the saved theme: modern dark/light or classic light/dark")
     parser.add_argument("--windowed", action="store_true", help="Start in a resizable window instead of maximized")
@@ -26,12 +26,13 @@ def main(argv=None) -> int:
         from PySide6.QtWidgets import QApplication
         from .qt_theme import apply_theme
         from .qt_branding import application_icon, update_windows_icon, windows_icon_refresh_enabled
-        from .preferences import open_settings, saved_theme
+        from .preferences import ORGANIZATION, open_settings, saved_theme
+        from . import APP_NAME
 
         app = QApplication.instance() or QApplication(sys.argv[:1])
         file_opener = _install_file_open_handler(app)
-        app.setApplicationName("Raw MRI Data Explorer")
-        app.setOrganizationName("Local Imaging Tools")
+        app.setApplicationName(APP_NAME)
+        app.setOrganizationName(ORGANIZATION)
         icon = application_icon()
         app.setWindowIcon(icon)
         if windows_icon_refresh_enabled():

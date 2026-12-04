@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag matching the package version (e.g. v0.3.0) to build every
+# Push a tag matching the package version (e.g. v0.4.0) to build every
 # platform and create a draft GitHub release:
 #   Windows: Inno Setup installer + portable zip
 #   macOS:   .dmg with the app bundle (Apple silicon)
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to (re)build and release, e.g. v0.3.0. Leave empty for a dry run of the selected branch.
+        description: Existing tag to (re)build and release, e.g. v0.4.0. Leave empty for a dry run of the selected branch.
         required: false
         default: ''
 
@@ -73,13 +73,13 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install . pyinstaller
-          python -m PyInstaller packaging/pyinstaller/raw-mri-data-explorer.spec --noconfirm
+          python -m PyInstaller packaging/pyinstaller/erebix.spec --noconfirm
       - name: Smoke-test the bundle
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          $exe = "dist/Raw MRI Data Explorer/Raw MRI Data Explorer.exe"
+          $exe = "dist/Erebix/Erebix.exe"
           $p = Start-Process -FilePath $exe -ArgumentList '--windowed' -PassThru
           Start-Sleep -Seconds 15
           if ($p.HasExited) { throw "Bundle exited early with code $($p.ExitCode)" }
@@ -87,8 +87,8 @@ jobs:
       - name: Zip bundle
         shell: pwsh
         run: |
-          $zip = "dist/RawMRIDataExplorer-${{ needs.dist.outputs.version }}-windows-x64.zip"
-          Compress-Archive -Path "dist/Raw MRI Data Explorer" -DestinationPath $zip
+          $zip = "dist/Erebix-${{ needs.dist.outputs.version }}-windows-x64.zip"
+          Compress-Archive -Path "dist/Erebix" -DestinationPath $zip
       - name: Build Inno Setup installer
         shell: pwsh
         run: |
@@ -103,11 +103,11 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          $setup = "dist/RawMRIDataExplorer-${{ needs.dist.outputs.version }}-windows-x64-setup.exe"
-          $dir = Join-Path $env:RUNNER_TEMP "rmde-install"
+          $setup = "dist/Erebix-${{ needs.dist.outputs.version }}-windows-x64-setup.exe"
+          $dir = Join-Path $env:RUNNER_TEMP "erebix-install"
           $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER','/NORESTART',"/DIR=`"$dir`"" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
-          $app = Start-Process (Join-Path $dir 'Raw MRI Data Explorer.exe') -ArgumentList '--windowed' -PassThru
+          $app = Start-Process (Join-Path $dir 'Erebix.exe') -ArgumentList '--windowed' -PassThru
           Start-Sleep -Seconds 15
           if ($app.HasExited) { throw "Installed app exited early with code $($app.ExitCode)" }
           Stop-Process -Id $app.Id
@@ -118,8 +118,8 @@ jobs:
         with:
           name: windows
           path: |
-            dist/RawMRIDataExplorer-*-windows-x64.zip
-            dist/RawMRIDataExplorer-*-windows-x64-setup.exe
+            dist/Erebix-*-windows-x64.zip
+            dist/Erebix-*-windows-x64-setup.exe
 
   macos-bundle:
     needs: dist
@@ -138,12 +138,12 @@ jobs:
           python -m pip install . pyinstaller
           python tools/make_icons.py --out build/icons
           iconutil -c icns build/icons/app.iconset -o build/icons/app.icns
-          python -m PyInstaller packaging/pyinstaller/raw-mri-data-explorer.spec --noconfirm
+          python -m PyInstaller packaging/pyinstaller/erebix.spec --noconfirm
       - name: Smoke-test the app bundle
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          "dist/Raw MRI Data Explorer.app/Contents/MacOS/Raw MRI Data Explorer" --windowed &
+          "dist/Erebix.app/Contents/MacOS/Erebix" --windowed &
           pid=$!
           sleep 15
           if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; echo "::error::app exited early ($?)"; exit 1; fi
@@ -152,15 +152,15 @@ jobs:
         run: |
           staging="$RUNNER_TEMP/dmg"
           mkdir -p "$staging"
-          cp -R "dist/Raw MRI Data Explorer.app" "$staging/"
+          cp -R "dist/Erebix.app" "$staging/"
           ln -s /Applications "$staging/Applications"
-          hdiutil create -volname "Raw MRI Data Explorer $VERSION" -srcfolder "$staging" \
-            -fs HFS+ -format UDZO -ov "dist/RawMRIDataExplorer-$VERSION-macos-arm64.dmg"
-          hdiutil verify "dist/RawMRIDataExplorer-$VERSION-macos-arm64.dmg"
+          hdiutil create -volname "Erebix $VERSION" -srcfolder "$staging" \
+            -fs HFS+ -format UDZO -ov "dist/Erebix-$VERSION-macos-arm64.dmg"
+          hdiutil verify "dist/Erebix-$VERSION-macos-arm64.dmg"
       - uses: actions/upload-artifact@v5
         with:
           name: macos
-          path: dist/RawMRIDataExplorer-*-macos-arm64.dmg
+          path: dist/Erebix-*-macos-arm64.dmg
 
   linux-bundle:
     needs: dist
@@ -184,37 +184,40 @@ jobs:
         run: |
           python -m pip install . pyinstaller
           python tools/make_icons.py --out build/icons
-          python -m PyInstaller packaging/pyinstaller/raw-mri-data-explorer.spec --noconfirm
+          python -m PyInstaller packaging/pyinstaller/erebix.spec --noconfirm
       - name: Assemble and validate the tarball
         run: |
-          name="raw-mri-data-explorer-$VERSION"
+          name="erebix-$VERSION"
           stage="$RUNNER_TEMP/$name"
           mkdir -p "$stage/icons"
-          cp -R dist/raw-mri-data-explorer "$stage/app"
+          cp -R dist/erebix "$stage/app"
           cp build/icons/app-256.png build/icons/app-512.png "$stage/icons/"
-          cp packaging/linux/raw-mri-data-explorer.desktop packaging/linux/install.sh LICENSE "$stage/"
-          chmod +x "$stage/install.sh" "$stage/app/raw-mri-data-explorer"
-          desktop-file-validate "$stage/raw-mri-data-explorer.desktop"
-          tar -C "$RUNNER_TEMP" -czf "dist/RawMRIDataExplorer-$VERSION-linux-x86_64.tar.gz" "$name"
+          cp packaging/linux/erebix.desktop packaging/linux/install.sh LICENSE "$stage/"
+          chmod +x "$stage/install.sh" "$stage/app/erebix"
+          desktop-file-validate "$stage/erebix.desktop"
+          tar -C "$RUNNER_TEMP" -czf "dist/Erebix-$VERSION-linux-x86_64.tar.gz" "$name"
       - name: Smoke-test install.sh, launch, and uninstall
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          export HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
-          tar -C "$RUNNER_TEMP" -xzf "dist/RawMRIDataExplorer-$VERSION-linux-x86_64.tar.gz" --one-top-level=extract
-          "$RUNNER_TEMP/extract/raw-mri-data-explorer-$VERSION/install.sh"
-          test -f "$HOME/.local/share/applications/raw-mri-data-explorer.desktop"
-          "$HOME/.local/bin/raw-mri-data-explorer" --windowed &
+          export HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME/.local/opt/raw-mri-data-explorer" "$HOME/.local/bin"
+          # Pretend Raw MRI Data Explorer 0.3 is installed; install.sh must replace it.
+          ln -s "$HOME/.local/opt/raw-mri-data-explorer/raw-mri-data-explorer" "$HOME/.local/bin/raw-mri-data-explorer"
+          tar -C "$RUNNER_TEMP" -xzf "dist/Erebix-$VERSION-linux-x86_64.tar.gz" --one-top-level=extract
+          "$RUNNER_TEMP/extract/erebix-$VERSION/install.sh"
+          test -f "$HOME/.local/share/applications/erebix.desktop"
+          test ! -e "$HOME/.local/opt/raw-mri-data-explorer" && test ! -L "$HOME/.local/bin/raw-mri-data-explorer"
+          "$HOME/.local/bin/erebix" --windowed &
           pid=$!
           sleep 15
           if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; echo "::error::app exited early ($?)"; exit 1; fi
           kill "$pid"
-          "$RUNNER_TEMP/extract/raw-mri-data-explorer-$VERSION/install.sh" --uninstall
-          test ! -e "$HOME/.local/opt/raw-mri-data-explorer"
+          "$RUNNER_TEMP/extract/erebix-$VERSION/install.sh" --uninstall
+          test ! -e "$HOME/.local/opt/erebix"
       - uses: actions/upload-artifact@v5
         with:
           name: linux
-          path: dist/RawMRIDataExplorer-*-linux-x86_64.tar.gz
+          path: dist/Erebix-*-linux-x86_64.tar.gz
 
   homebrew-check:
     # Install the formula from the freshly built sdist to catch breakage.
@@ -233,15 +236,15 @@ jobs:
         env:
           VERSION: ${{ needs.dist.outputs.version }}
         run: |
-          sdist="$PWD/dist/raw_mri_data_explorer-$VERSION.tar.gz"
+          sdist="$PWD/dist/erebix-$VERSION.tar.gz"
           sum=$(shasum -a 256 "$sdist" | cut -d' ' -f1)
           brew tap-new --no-git local/test
-          formula="$(brew --repository local/test)/Formula/raw-mri-data-explorer.rb"
+          formula="$(brew --repository local/test)/Formula/erebix.rb"
           sed -e "s|@VERSION@|$VERSION|g" -e "s|@SDIST_SHA256@|$sum|g" \
               -e "s|^  url .*|  url \"file://$sdist\"|" \
-              packaging/homebrew/raw-mri-data-explorer.rb.in > "$formula"
-          brew install --formula local/test/raw-mri-data-explorer
-          brew test local/test/raw-mri-data-explorer
+              packaging/homebrew/erebix.rb.in > "$formula"
+          brew install --formula local/test/erebix
+          brew test local/test/erebix
 
   release:
     needs: [dist, windows-bundle, macos-bundle, linux-bundle]
@@ -263,8 +266,8 @@ jobs:
           VERSION: ${{ needs.dist.outputs.version }}
         run: |
           python3 tools/render_package_manifests.py --version "$VERSION" \
-            --sdist "artifacts/raw_mri_data_explorer-$VERSION.tar.gz" \
-            --windows-zip "artifacts/RawMRIDataExplorer-$VERSION-windows-x64.zip" \
+            --sdist "artifacts/erebix-$VERSION.tar.gz" \
+            --windows-zip "artifacts/Erebix-$VERSION-windows-x64.zip" \
             --out artifacts
           (cd artifacts && sha256sum * > SHA256SUMS.txt)
       - name: Publish GitHub release

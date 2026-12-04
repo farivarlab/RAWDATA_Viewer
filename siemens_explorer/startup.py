@@ -5,6 +5,8 @@ import sys
 import tempfile
 import traceback
 
+from . import APP_DESCRIPTION, APP_NAME
+
 
 def create_splash(app, theme="cockpit"):
     from PySide6.QtCore import Qt
@@ -26,17 +28,17 @@ def create_splash(app, theme="cockpit"):
     application_icon().paint(painter, 20, 25, 40, 40)
     painter.setPen(QColor(colors["text"]))
     painter.setFont(QFont(assets.font_family, assets.font_size + 3, QFont.Weight.DemiBold))
-    painter.drawText(76, 43, "Raw MRI Data Explorer")
+    painter.drawText(76, 43, APP_NAME)
     painter.setFont(QFont(assets.font_family, assets.font_size))
     painter.setPen(QColor(colors["muted"]))
-    painter.drawText(76, 64, "Loading…")
+    painter.drawText(76, 64, f"{APP_DESCRIPTION} · loading…")
     painter.drawText(76, 86, "Not For Diagnostic Use")
     painter.fillRect(20, 103, 320, 3, QColor(colors["base"]))
     painter.fillRect(20, 103, 72, 3, QColor(colors["accent"]))
     painter.end()
     splash = QSplashScreen(image, Qt.WindowType.WindowStaysOnTopHint)
     splash.setObjectName("startupSplash")
-    splash.setAccessibleName("Starting Raw MRI Data Explorer. Not For Diagnostic Use")
+    splash.setAccessibleName(f"Starting {APP_NAME}. Not For Diagnostic Use")
     splash.setWindowIcon(application_icon())
     return splash
 
@@ -46,7 +48,7 @@ def report_startup_error(error, log_directory=None):
     detail = "".join(traceback.format_exception(type(error), error, error.__traceback__))
     paths = [Path(log_directory)] if log_directory else [
         Path(__file__).resolve().parents[1] / ".cache",
-        Path(tempfile.gettempdir()) / "RawDataExplorer",
+        Path(tempfile.gettempdir()) / APP_NAME,
     ]
     log_path = None
     for directory in paths:
@@ -69,7 +71,7 @@ def report_startup_error(error, log_directory=None):
         if not app.property("explorerTheme"):
             from .qt_theme import apply_theme
             apply_theme(app, "cockpit")
-        QMessageBox.critical(None, "Raw MRI Data Explorer — startup error", message)
+        QMessageBox.critical(None, f"{APP_NAME} — startup error", message)
     except Exception as dialog_error:
         # Last-resort path: it must work even when a corrupt theme prevents
         # importing qt_theme or constructing its dialog, whatever the error type.
@@ -88,6 +90,6 @@ def _show_native_error(message):
     """Keep fatal startup feedback independent of editable theme assets."""
     if sys.platform == "win32":
         import ctypes
-        ctypes.windll.user32.MessageBoxW(None, message, "Raw MRI Data Explorer — startup error", 0x10)
+        ctypes.windll.user32.MessageBoxW(None, message, f"{APP_NAME} — startup error", 0x10)
     elif sys.stderr is not None:
         print(message, file=sys.stderr)

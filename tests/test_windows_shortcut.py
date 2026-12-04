@@ -49,7 +49,7 @@ class ShortcutIconTests(unittest.TestCase):
         return result.stdout.decode("utf-8-sig").strip()
 
     def test_changed_logo_versions_icon_and_unchanged_reload_reuses_it(self):
-        (self.root / "Raw MRI Data Explorer.lnk").touch()
+        (self.root / "Erebix.lnk").touch()
         with patch.object(qt_branding, "refresh_project_shortcuts") as refresh:
             first = qt_branding.update_windows_icon(self.icon("#bb3355"))
             before = first.stat().st_mtime_ns
@@ -71,7 +71,7 @@ class ShortcutIconTests(unittest.TestCase):
         self.powershell(r"""
         $root = $env:RDX_ICON_PROJECT_ROOT
         $shell = New-Object -ComObject WScript.Shell
-        $link = $shell.CreateShortcut((Join-Path $root 'Raw MRI Data Explorer.lnk'))
+        $link = $shell.CreateShortcut((Join-Path $root 'Erebix.lnk'))
         $link.TargetPath = Join-Path $root '.venv\Scripts\pythonw.exe'
         $link.Arguments = '-m siemens_explorer --windowed'
         $link.WorkingDirectory = $root
@@ -85,12 +85,12 @@ class ShortcutIconTests(unittest.TestCase):
         unrelated = (self.root / "Other.lnk").read_bytes()
         with patch.object(windows_shortcut, "_notify_shortcut") as notify:
             path = qt_branding.update_windows_icon(self.icon("#3377aa"))
-            notify.assert_called_once_with(str(self.root / "Raw MRI Data Explorer.lnk"))
+            notify.assert_called_once_with(str(self.root / "Erebix.lnk"))
             notify.reset_mock()
             self.assertEqual(windows_shortcut.refresh_project_shortcuts(self.root, path), [])
             notify.assert_not_called()
         result = json.loads(self.powershell(r"""
-        $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:RDX_ICON_PROJECT_ROOT 'Raw MRI Data Explorer.lnk'))
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:RDX_ICON_PROJECT_ROOT 'Erebix.lnk'))
         @{icon=$link.IconLocation; target=$link.TargetPath; arguments=$link.Arguments; directory=$link.WorkingDirectory; description=$link.Description} | ConvertTo-Json -Compress
         """))
         self.assertEqual(result["icon"], str(path) + ",0")

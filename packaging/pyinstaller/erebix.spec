@@ -2,14 +2,14 @@
 #
 # Build from the repository root with the project's virtual environment:
 #   python -m pip install pyinstaller
-#   python -m PyInstaller packaging/pyinstaller/raw-mri-data-explorer.spec --noconfirm
+#   python -m PyInstaller packaging/pyinstaller/erebix.spec --noconfirm
 #
 # Output (one-folder builds start faster than one-file ones, which unpack to a
 # temporary directory on every launch):
-#   Windows: dist/Raw MRI Data Explorer/Raw MRI Data Explorer.exe
-#   macOS:   dist/Raw MRI Data Explorer.app  (icon: build/icons/app.icns, from
+#   Windows: dist/Erebix/Erebix.exe
+#   macOS:   dist/Erebix.app  (icon: build/icons/app.icns, from
 #            tools/make_icons.py + iconutil; the build continues without it)
-#   Linux:   dist/raw-mri-data-explorer/raw-mri-data-explorer
+#   Linux:   dist/erebix/erebix
 
 import sys
 from pathlib import Path
@@ -17,11 +17,11 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).resolve().parents[1]
-NAME = "Raw MRI Data Explorer"
+NAME = "Erebix"
 IS_MAC = sys.platform == "darwin"
 IS_WINDOWS = sys.platform == "win32"
-# Linux executables conventionally have no spaces in their names.
-EXE_NAME = NAME if (IS_WINDOWS or IS_MAC) else "raw-mri-data-explorer"
+# Linux executables are conventionally lower-case.
+EXE_NAME = NAME if (IS_WINDOWS or IS_MAC) else "erebix"
 
 
 def version():
@@ -62,8 +62,8 @@ exe = EXE(
     icon=str(icon) if icon is not None and icon.is_file() else None,
     upx=False,
 )
-# The bundle folder: "Raw MRI Data Explorer" on Windows/macOS, the
-# space-free executable name on Linux.
+# The bundle folder: "Erebix" on Windows/macOS, the lower-case executable
+# name on Linux.
 coll = COLLECT(exe, a.binaries, a.datas, name=EXE_NAME, upx=False)
 
 if IS_MAC:
@@ -71,11 +71,12 @@ if IS_MAC:
         coll,
         name=f"{NAME}.app",
         icon=str(icon) if icon.is_file() else None,
-        bundle_identifier="org.farivarlab.rawmridataexplorer",
+        bundle_identifier="org.farivarlab.erebix",
         version=version(),
         info_plist={
             "CFBundleName": NAME,
             "CFBundleDisplayName": NAME,
+            "CFBundleGetInfoString": "Erebix — Siemens Twix raw data viewer (formerly Raw MRI Data Explorer)",
             "CFBundleShortVersionString": version(),
             "NSHighResolutionCapable": True,
             "LSMinimumSystemVersion": "12.0",

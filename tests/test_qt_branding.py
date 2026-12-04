@@ -43,7 +43,7 @@ class BrandingTests(unittest.TestCase):
                             if image.pixelColor(x, y).alpha() > 200 and image.pixelColor(x, y).red() > 150]
             self.assertGreater(len(light_pixels), size // 2)
             # The pulse and front frame are neutral grey; only the back frame is
-            # tinted (layout shared with the Lumen logo). A render whose light
+            # tinted (layout shared with the Nyxel logo). A render whose light
             # strokes all came out tinted would mean the palette was lost.
             neutral = [color for color in light_pixels if color.red() == color.green() == color.blue()]
             self.assertGreaterEqual(len(neutral), len(light_pixels) // 4)

@@ -1,3 +1,7 @@
-"""Local Siemens MRI Twix exploration tools."""
+"""Erebix: local Siemens MRI Twix raw data viewer."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
+
+APP_NAME = "Erebix"
+APP_DESCRIPTION = "Siemens Twix raw data viewer"
+APP_FULL_NAME = f"{APP_NAME} — {APP_DESCRIPTION}"

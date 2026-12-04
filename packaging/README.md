@@ -1,12 +1,12 @@
-# Release packaging
+# Release packaging (Erebix)
 
 | Platform | Channel | Source artifact |
 | --- | --- | --- |
-| Windows | Installer (Inno Setup) | `RawMRIDataExplorer-<version>-windows-x64-setup.exe` |
-| macOS (Apple silicon) | Disk image | `RawMRIDataExplorer-<version>-macos-arm64.dmg` (PyInstaller `.app`) |
-| Linux (x86-64) | Tarball + `install.sh` | `RawMRIDataExplorer-<version>-linux-x86_64.tar.gz` (PyInstaller folder) |
-| macOS (and Linux) | Homebrew tap `farivarlab/tap` | `raw_mri_data_explorer-<version>.tar.gz` (sdist) |
-| Windows | Scoop bucket `farivarlab` | `RawMRIDataExplorer-<version>-windows-x64.zip` (PyInstaller bundle) |
+| Windows | Installer (Inno Setup) | `Erebix-<version>-windows-x64-setup.exe` |
+| macOS (Apple silicon) | Disk image | `Erebix-<version>-macos-arm64.dmg` (PyInstaller `Erebix.app`) |
+| Linux (x86-64) | Tarball + `install.sh` | `Erebix-<version>-linux-x86_64.tar.gz` (PyInstaller folder) |
+| macOS (and Linux) | Homebrew tap `farivarlab/tap` | `erebix-<version>.tar.gz` (sdist) |
+| Windows | Scoop bucket `farivarlab` | `Erebix-<version>-windows-x64.zip` (PyInstaller bundle) |
 | Any | `pip install` | wheel / sdist |
 
 Homebrew does not run on Windows; Scoop is the closest equivalent (a "bucket"
@@ -15,7 +15,7 @@ is a Git repo of JSON manifests, the same way a tap is a Git repo of formulae).
 ## Cutting a release
 
 1. Bump the version in `pyproject.toml` **and** `siemens_explorer/__init__.py`.
-2. Commit, then tag and push: `git tag v0.3.0 && git push origin v0.3.0`.
+2. Commit, then tag and push: `git tag v0.4.0 && git push origin v0.4.0`.
 3. `.github/workflows/release.yml` then:
    - builds the sdist and wheel and checks the tag matches both version strings;
    - builds the standalone Windows app with PyInstaller, launches it as a smoke
@@ -30,7 +30,8 @@ is a Git repo of JSON manifests, the same way a tap is a Git repo of formulae).
    - installs the Homebrew formula on macOS from the fresh sdist and runs
      `brew test` (informational; it does not block the release);
    - creates a **draft** GitHub release with every artifact, `SHA256SUMS.txt`,
-     and the filled-in `raw-mri-data-explorer.rb` and `raw-mri-data-explorer.json`.
+     and the filled-in `erebix.rb`, `erebix.json` and `raw-mri-data-explorer.json`
+     (the Scoop manifest under the name used up to 0.3; see below).
    Run the workflow manually without a tag (Actions → Release → Run workflow,
    on any branch) for a dry run: everything is built and tested and kept as
    workflow artifacts, but no release is created.
@@ -46,8 +47,10 @@ The distribution repos are
 [farivarlab/scoop-bucket](https://github.com/farivarlab/scoop-bucket).
 
 When a release is **published** (drafts and pre-releases are skipped),
-`update-packages.yml` downloads its rendered `raw-mri-data-explorer.rb` and
-`raw-mri-data-explorer.json`, commits them to the two repos, and pushes. Each
+`update-packages.yml` downloads its rendered `erebix.rb`, `erebix.json` and
+`raw-mri-data-explorer.json`, commits them to the two repos (keeping
+`Formula/raw-mri-data-explorer.rb` deleted and `formula_renames.json` mapping
+the old formula name to `erebix`), and pushes. Each
 repo's CI then installs the new version to check it. To push an existing
 release again, run **Actions → Update package managers → Run workflow** with
 its tag; a repo that is already current is left unchanged.
@@ -75,38 +78,66 @@ the built-in `GITHUB_TOKEN` cannot write to other repositories.
 3. Check it: run **Update package managers** manually with the latest tag.
    It should report both repos as already current.
 
-If the token is missing or expired, copy the two files by hand:
+If the token is missing or expired, copy the files by hand:
 
-- `raw-mri-data-explorer.rb` → `homebrew-tap/Formula/raw-mri-data-explorer.rb` (keep from the `class` line down)
+- `erebix.rb` → `homebrew-tap/Formula/erebix.rb` (keep from the `class` line down)
 
   ```sh
-  brew install farivarlab/tap/raw-mri-data-explorer
+  brew install farivarlab/tap/erebix
   ```
 
-- `raw-mri-data-explorer.json` → `scoop-bucket/bucket/raw-mri-data-explorer.json`
+- `erebix.json` → `scoop-bucket/bucket/erebix.json` and
+  `raw-mri-data-explorer.json` → `scoop-bucket/bucket/raw-mri-data-explorer.json`
 
   ```powershell
   scoop bucket add farivarlab https://github.com/farivarlab/scoop-bucket
-  scoop install farivarlab/raw-mri-data-explorer
+  scoop install farivarlab/erebix
   ```
 
   The manifest's `checkver`/`autoupdate` blocks also let Scoop's
   `checkver.ps1 -u` pick up a new release on its own.
 
+## Renamed from Raw MRI Data Explorer (0.4)
+
+Up to 0.3 the app was called Raw MRI Data Explorer. Existing installs move over
+as follows; users' settings are copied from the old name on first launch
+(`siemens_explorer/preferences.py`).
+
+- **Windows installer:** the Inno Setup `AppId` is unchanged, so `Erebix-…-setup.exe`
+  upgrades an existing install in place (in its existing folder) and deletes the
+  old `Raw MRI Data Explorer.exe`, its Start-menu and desktop shortcuts, and its
+  "Open with" registry entry. Fresh installs go to `…\Programs\Erebix`.
+- **Homebrew:** the formula is `erebix`; `formula_renames.json` in the tap maps
+  `raw-mri-data-explorer` to it, so `brew upgrade` migrates installs.
+- **Scoop:** Scoop cannot rename packages. The bucket keeps
+  `raw-mri-data-explorer.json`, which installs the same Erebix build (shim
+  `raw-mri-data-explorer`, its own shortcut name) and whose notes ask users to
+  switch with `scoop uninstall raw-mri-data-explorer; scoop install farivarlab/erebix`.
+  To retire it later, stop rendering it (`tools/render_package_manifests.py`,
+  `update-packages.yml`) and delete it from the bucket.
+- **Linux tarball:** `install.sh` removes a `raw-mri-data-explorer` installation in
+  `~/.local` before installing `erebix`.
+- **macOS:** the `.dmg` contains `Erebix.app`; users delete the old
+  `Raw MRI Data Explorer.app` themselves.
+- **pip / source checkouts:** the `raw-mri-data-explorer` and `siemens-explorer`
+  commands still exist next to `erebix`; `start.ps1` renames an old
+  `Raw MRI Data Explorer.lnk` to `Erebix.lnk`. ISMRMRD exports keep the
+  `RawMRIDataExplorer_Export` user parameter name so existing readers work.
+
 ## Local builds
 
 ```powershell
-# Standalone Windows bundle -> dist\Raw MRI Data Explorer\
+# Standalone Windows bundle -> dist\Erebix\
 .\.venv\Scripts\python.exe -m pip install pyinstaller
-.\.venv\Scripts\python.exe -m PyInstaller packaging/pyinstaller/raw-mri-data-explorer.spec --noconfirm
+.\.venv\Scripts\python.exe -m PyInstaller packaging/pyinstaller/erebix.spec --noconfirm
 
-# Installer -> dist\RawMRIDataExplorer-<version>-windows-x64-setup.exe (needs Inno Setup 6)
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=0.2.0 packaging\windows\installer.iss
+# Installer -> dist\Erebix-<version>-windows-x64-setup.exe (needs Inno Setup 6)
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=0.4.0 packaging\windows\installer.iss
 
 # Render manifests against local artifacts
-.\.venv\Scripts\python.exe tools/render_package_manifests.py --version 0.2.0 `
-    --sdist dist/raw_mri_data_explorer-0.2.0.tar.gz `
-    --windows-zip dist/RawMRIDataExplorer-0.2.0-windows-x64.zip --out dist
+.\.venv\Scripts\python.exe tools/render_package_manifests.py --version 0.4.0 `
+    --sdist dist/erebix-0.4.0.tar.gz `
+    --windows-zip dist/Erebix-0.4.0-windows-x64.zip --out dist
 ```
 
 ## Notes

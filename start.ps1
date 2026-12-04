@@ -30,12 +30,18 @@ try {
     # The normal desktop entry starts the GUI interpreter directly, avoiding
     # both a console window and the bootstrap check on subsequent launches.
     $shortcutShell = New-Object -ComObject WScript.Shell
-    $legacyShortcut = Join-Path $PSScriptRoot "Raw Data Explorer.lnk"
-    $namedShortcut = Join-Path $PSScriptRoot "Raw MRI Data Explorer.lnk"
-    if ((Test-Path -LiteralPath $legacyShortcut) -and -not (Test-Path -LiteralPath $namedShortcut)) {
-        Move-Item -LiteralPath $legacyShortcut -Destination $namedShortcut
+    # Shortcuts from earlier names become Erebix.lnk, keeping their icon location.
+    $namedShortcut = Join-Path $PSScriptRoot "Erebix.lnk"
+    foreach ($legacyName in @("Raw MRI Data Explorer.lnk", "Raw Data Explorer.lnk")) {
+        $legacyShortcut = Join-Path $PSScriptRoot $legacyName
+        if (-not (Test-Path -LiteralPath $legacyShortcut)) { continue }
+        if (Test-Path -LiteralPath $namedShortcut) {
+            Remove-Item -LiteralPath $legacyShortcut
+        } else {
+            Move-Item -LiteralPath $legacyShortcut -Destination $namedShortcut
+        }
     }
-    $shortcut = $shortcutShell.CreateShortcut((Join-Path $PSScriptRoot "Raw MRI Data Explorer.lnk"))
+    $shortcut = $shortcutShell.CreateShortcut($namedShortcut)
     $shortcut.TargetPath = $guiPython
     $shortcut.Arguments = "-m siemens_explorer"
     $shortcut.WorkingDirectory = $PSScriptRoot
@@ -44,7 +50,7 @@ try {
     if (-not $shortcut.IconLocation) {
         $shortcut.IconLocation = (Join-Path $PSScriptRoot "siemens_explorer\resources\app.ico") + ",0"
     }
-    $shortcut.Description = "Open Raw MRI Data Explorer without a terminal"
+    $shortcut.Description = "Open Erebix, the Siemens Twix raw data viewer, without a terminal"
     $shortcut.Save()
     $appArgs = @("-m", "siemens_explorer")
     if ($Theme) { $appArgs += @("--theme", $Theme) }
@@ -57,6 +63,6 @@ try {
 } catch {
     $_ | Out-String | Add-Content -LiteralPath $launcherLog
     Add-Type -AssemblyName System.Windows.Forms
-    [System.Windows.Forms.MessageBox]::Show("The viewer could not start.`n`n$($_.Exception.Message)`n`nDetails: $launcherLog", "Raw MRI Data Explorer", 'OK', 'Error') | Out-Null
+    [System.Windows.Forms.MessageBox]::Show("The viewer could not start.`n`n$($_.Exception.Message)`n`nDetails: $launcherLog", "Erebix", 'OK', 'Error') | Out-Null
     exit 1
 }

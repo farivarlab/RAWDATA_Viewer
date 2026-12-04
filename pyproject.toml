@@ -3,14 +3,14 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "raw-mri-data-explorer"
-version = "0.3.0"
-description = "A native Qt desktop explorer for Siemens MRI Twix raw data"
+name = "erebix"
+version = "0.4.0"
+description = "Erebix: a native Qt desktop viewer for Siemens MRI Twix raw data (formerly Raw MRI Data Explorer)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["MRI", "Siemens", "Twix", "raw-data", "Qt"]
+keywords = ["MRI", "Siemens", "Twix", "raw-data", "k-space", "Qt"]
 classifiers = [
   "Intended Audience :: Science/Research",
   "Programming Language :: Python :: 3",
@@ -26,12 +26,14 @@ dependencies = [
 ]
 
 [project.gui-scripts]
+erebix = "siemens_explorer.__main__:main"
+# Earlier command names, kept so existing scripts and shortcuts keep working.
 raw-mri-data-explorer = "siemens_explorer.__main__:main"
 siemens-explorer = "siemens_explorer.__main__:main"
 
 [project.urls]
-Repository = "https://github.com/farivarlab/RawDataViewer"
-Issues = "https://github.com/farivarlab/RawDataViewer/issues"
+Repository = "https://github.com/farivarlab/RAWDATA_Viewer"
+Issues = "https://github.com/farivarlab/RAWDATA_Viewer/issues"
 
 [tool.setuptools.packages.find]
 include = ["siemens_explorer*"]

@@ -7,9 +7,9 @@
    id="svg1"
    xmlns="http://www.w3.org/2000/svg">
   <title
-     id="title1">Raw MRI Data Explorer</title>
+     id="title1">Erebix</title>
   <desc
-     id="desc1">Stacked raw-data frames with a sinc RF pulse; shares its frame layout with the Lumen DICOM Viewer logo.</desc>
+     id="desc1">Stacked raw-data frames with a sinc RF pulse; shares its frame layout with the Nyxel DICOM viewer logo.</desc>
   <rect
      id="background"
      x="1"

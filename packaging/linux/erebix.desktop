@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Erebix
+GenericName=Siemens Twix raw data viewer
+Comment=View Siemens MRI Twix raw data (.dat); formerly Raw MRI Data Explorer
+Exec=erebix %f
+Icon=erebix
+Terminal=false
+Categories=Science;MedicalSoftware;Graphics;Viewer;
+Keywords=MRI;Siemens;Twix;k-space;raw data;Raw MRI Data Explorer;
+StartupWMClass=erebix

@@ -1,25 +1,31 @@
 {
     "version": "@VERSION@",
-    "description": "Native Qt desktop explorer for Siemens MRI Twix raw data",
+    "description": "Renamed to erebix (Erebix: Siemens Twix raw data viewer). Kept so existing installs keep updating.",
     "homepage": "https://github.com/farivarlab/RAWDATA_Viewer",
     "license": "MIT",
+    "notes": [
+        "Raw MRI Data Explorer is now called Erebix, and this package is now farivarlab/erebix.",
+        "This old package name keeps receiving updates. To switch to the new name, run:",
+        "  scoop uninstall raw-mri-data-explorer",
+        "  scoop install farivarlab/erebix"
+    ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/farivarlab/RAWDATA_Viewer/releases/download/v@VERSION@/RawMRIDataExplorer-@VERSION@-windows-x64.zip",
+            "url": "https://github.com/farivarlab/RAWDATA_Viewer/releases/download/v@VERSION@/Erebix-@VERSION@-windows-x64.zip",
             "hash": "@WINDOWS_SHA256@"
         }
     },
-    "extract_dir": "Raw MRI Data Explorer",
+    "extract_dir": "Erebix",
     "bin": [
         [
-            "Raw MRI Data Explorer.exe",
+            "Erebix.exe",
             "raw-mri-data-explorer"
         ]
     ],
     "shortcuts": [
         [
-            "Raw MRI Data Explorer.exe",
-            "Raw MRI Data Explorer"
+            "Erebix.exe",
+            "Erebix (raw-mri-data-explorer package)"
         ]
     ],
     "checkver": {
@@ -28,7 +34,7 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/farivarlab/RAWDATA_Viewer/releases/download/v$version/RawMRIDataExplorer-$version-windows-x64.zip"
+                "url": "https://github.com/farivarlab/RAWDATA_Viewer/releases/download/v$version/Erebix-$version-windows-x64.zip"
             }
         }
     }

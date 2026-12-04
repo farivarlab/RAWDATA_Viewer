@@ -1,6 +1,8 @@
-# Raw MRI Data Explorer
+# Erebix — Siemens Twix raw data viewer
 
-A native desktop program built with **Python, Qt (PySide6), NumPy, and pyqtgraph**. Its target is **Siemens MRI Twix RAWDATA (`.dat`)**, including VB and VD/VE files. It is not a general-purpose reader for every vendor's raw MRI format. The default **Modern dark** theme uses compact charcoal panels, restrained teal accents, and thin dock outlines. **Modern light** provides the same layout in soft whites and grays. Classic 90s light and dark themes are also available. Files are opened read-only and processed on this computer.
+**Erebix** (formerly *Raw MRI Data Explorer*) is a native desktop program built with **Python, Qt (PySide6), NumPy, and pyqtgraph**. Its target is **Siemens MRI Twix RAWDATA (`.dat`)**, including VB and VD/VE files. It is not a general-purpose reader for every vendor's raw MRI format. The default **Modern dark** theme uses compact charcoal panels, restrained teal accents, and thin dock outlines. **Modern light** provides the same layout in soft whites and grays. Classic 90s light and dark themes are also available. Files are opened read-only and processed on this computer.
+
+The name comes from Erebus, darkness in Greek myth and the sibling of Nyx (night): Erebix shows the raw k-space data that its companion DICOM viewer, [Nyxel](https://github.com/farivarlab/DICOM_Viewer), displays as images.
 
 ## Screenshots
 
@@ -25,31 +27,33 @@ Captured from a Siemens phantom test file. Local paths and identifying fields ar
 
 ## Install
 
-**Windows:** download `RawMRIDataExplorer-<version>-windows-x64-setup.exe` from the [latest release](https://github.com/farivarlab/RAWDATA_Viewer/releases/latest) and run it. It installs for the current user without administrator rights (an all-users install is offered), adds a Start-menu shortcut, and can add the viewer to the **Open with** menu for `.dat` files. No Python installation is needed. The build is not code-signed yet, so SmartScreen may ask you to confirm (**More info → Run anyway**).
+**Windows:** download `Erebix-<version>-windows-x64-setup.exe` from the [latest release](https://github.com/farivarlab/RAWDATA_Viewer/releases/latest) and run it. It installs for the current user without administrator rights (an all-users install is offered), adds a Start-menu shortcut, and can add the viewer to the **Open with** menu for `.dat` files. No Python installation is needed. The build is not code-signed yet, so SmartScreen may ask you to confirm (**More info → Run anyway**). Installing over Raw MRI Data Explorer 0.3 upgrades it in place: the old shortcuts and program file are replaced by Erebix, and your settings are kept.
 
-**macOS (Apple silicon):** download `RawMRIDataExplorer-<version>-macos-arm64.dmg`, open it, and drag **Raw MRI Data Explorer** into **Applications**. The app is not notarized yet, so the first launch is blocked: open **System Settings → Privacy & Security** and choose **Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Raw MRI Data Explorer.app"`). Finder's **Open With** menu lists the app for `.dat` files.
+**macOS (Apple silicon):** download `Erebix-<version>-macos-arm64.dmg`, open it, and drag **Erebix** into **Applications**. The app is not notarized yet, so the first launch is blocked: open **System Settings → Privacy & Security** and choose **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/Erebix.app`). Finder's **Open With** menu lists the app for `.dat` files. If you used Raw MRI Data Explorer before, Erebix picks up its settings; you can then delete `Raw MRI Data Explorer.app` from Applications.
 
-**Linux (x86-64):** download `RawMRIDataExplorer-<version>-linux-x86_64.tar.gz`, extract it, and run `./install.sh` inside the folder. It installs into `~/.local` (no root needed), adds an applications-menu entry and the `raw-mri-data-explorer` command; `./install.sh --uninstall` removes it. You can also run `app/raw-mri-data-explorer` directly without installing. Qt needs the usual desktop libraries; on Debian/Ubuntu, `sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0` covers a minimal system. Built on Ubuntu 22.04, so glibc 2.35 or newer is required.
+**Linux (x86-64):** download `Erebix-<version>-linux-x86_64.tar.gz`, extract it, and run `./install.sh` inside the folder. It installs into `~/.local` (no root needed), adds an applications-menu entry and the `erebix` command, and removes an earlier Raw MRI Data Explorer installation; `./install.sh --uninstall` removes it. You can also run `app/erebix` directly without installing. Qt needs the usual desktop libraries; on Debian/Ubuntu, `sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0` covers a minimal system. Built on Ubuntu 22.04, so glibc 2.35 or newer is required.
 
 Package managers:
 
 ```sh
 # macOS (Homebrew)
-brew install farivarlab/tap/raw-mri-data-explorer
-raw-mri-data-explorer
+brew install farivarlab/tap/erebix
+erebix
 ```
 
 ```powershell
 # Windows (Scoop): standalone build, no Python required
 scoop bucket add farivarlab https://github.com/farivarlab/scoop-bucket
-scoop install farivarlab/raw-mri-data-explorer
+scoop install farivarlab/erebix
 ```
+
+Existing Homebrew installs of `raw-mri-data-explorer` move to `erebix` on the next `brew upgrade`. Scoop has no package renames: `scoop update raw-mri-data-explorer` keeps that install current, and `scoop uninstall raw-mri-data-explorer` followed by `scoop install farivarlab/erebix` switches to the new name.
 
 A portable Windows zip, the wheel, and the sdist are also attached to each [GitHub release](https://github.com/farivarlab/RAWDATA_Viewer/releases). Maintainers: see [packaging/README.md](packaging/README.md) for the release process.
 
 ## Run
 
-On Windows, install **64-bit Python 3.10 or newer**, clone or download this repository, and double-click **`start.vbs`**. The launcher creates a local `.venv`, installs dependencies on the first run, and creates **`Raw MRI Data Explorer.lnk`** for later launches. A small startup splash appears while the imaging components load. `start.cmd` also forwards to this windowless launcher.
+On Windows, install **64-bit Python 3.10 or newer**, clone or download this repository, and double-click **`start.vbs`**. The launcher creates a local `.venv`, installs dependencies on the first run, and creates **`Erebix.lnk`** for later launches (renaming a `Raw MRI Data Explorer.lnk` from earlier versions). A small startup splash appears while the imaging components load. `start.cmd` also forwards to this windowless launcher.
 
 From PowerShell:
 
@@ -66,7 +70,7 @@ The native application can also be launched directly:
 .\.venv\Scripts\python.exe -m siemens_explorer --theme dark --windowed
 ```
 
-`python app.py` is an equivalent entry point. After installing the package with `python -m pip install -e .`, the Windows GUI entry point is `.venv\Scripts\raw-mri-data-explorer.exe`. The program does not need a browser, server, account, or API key.
+`python app.py` is an equivalent entry point. After installing the package with `python -m pip install -e .`, the Windows GUI entry point is `.venv\Scripts\erebix.exe` (the old `raw-mri-data-explorer.exe` and `siemens-explorer.exe` names still work). The program does not need a browser, server, account, or API key.
 
 For a fresh checkout, install 64-bit Python 3.10 or newer:
 

@@ -12,7 +12,7 @@ import unittest
 from PySide6.QtCore import QEventLoop, QByteArray, QEvent, QSettings, Qt
 from PySide6.QtWidgets import QApplication
 
-from siemens_explorer.preferences import LAYOUT_VERSION, saved_theme
+from siemens_explorer.preferences import LAYOUT_VERSION, LEGACY_APP_NAMES, migrate_settings, saved_theme
 from siemens_explorer.qt_app import MainWindow
 
 
@@ -57,6 +57,32 @@ class PreferenceTests(unittest.TestCase):
             if time.monotonic() > deadline:
                 self.fail("Preference close did not finish")
         APP.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
+
+    def store(self, name):
+        return QSettings(str(Path(self.directory.name) / f"{name}.ini"), QSettings.Format.IniFormat)
+
+    def test_settings_saved_under_an_earlier_name_are_carried_over_once(self):
+        newest, oldest = self.store("Raw MRI Data Explorer"), self.store("Siemens Raw Data Explorer")
+        newest.setValue("appearance/theme", "modern-light")
+        newest.setValue("window/docks", QByteArray(b"dock state"))
+        newest.sync()
+        oldest.setValue("appearance/theme", "dark")
+        oldest.sync()
+        settings = self.settings()
+        self.assertTrue(migrate_settings(settings, [self.store("empty"), newest, oldest]))
+        self.assertEqual(saved_theme(self.settings()), "modern-light")
+        self.assertEqual(self.settings().value("window/docks"), QByteArray(b"dock state"))
+        self.assertEqual(newest.value("appearance/theme"), "modern-light")  # the old store is only read
+        # Preferences already saved under the new name are never overwritten.
+        settings.setValue("appearance/theme", "light")
+        self.assertFalse(migrate_settings(settings, [newest]))
+        self.assertEqual(saved_theme(settings), "light")
+
+    def test_no_legacy_settings_leaves_a_fresh_store_empty(self):
+        settings = self.settings()
+        self.assertFalse(migrate_settings(settings, [self.store("old")]))
+        self.assertEqual(settings.allKeys(), [])
+        self.assertEqual(LEGACY_APP_NAMES[0], "Raw MRI Data Explorer")
 
     def test_theme_saved_at_close_and_explicit_theme_override(self):
         first = self.window()

@@ -1,9 +1,10 @@
 name: Update package managers
 
 # When a release is published (not while it is a draft, whose download URLs
-# are not public yet), copy its rendered Homebrew formula and Scoop manifest
+# are not public yet), copy its rendered Homebrew formula and Scoop manifests
 # into farivarlab/homebrew-tap and farivarlab/scoop-bucket. Each of those repos
-# then installs the new version in its own CI.
+# then installs the new version in its own CI. Works for releases from 0.4 on
+# (Erebix); 0.3 and older attached raw-mri-data-explorer.rb instead.
 #
 # Needs the PACKAGE_REPOS_TOKEN secret: a fine-grained personal access token
 # (resource owner farivarlab, repositories homebrew-tap and scoop-bucket,
@@ -18,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Published release tag to push to the tap and bucket, e.g. v0.3.0
+        description: Published release tag to push to the tap and bucket, e.g. v0.4.0
         required: true
 
 permissions:
@@ -44,16 +45,18 @@ jobs:
           if [ -z "$PUSH_TOKEN" ]; then
             echo "::error::Add the PACKAGE_REPOS_TOKEN secret (see packaging/README.md)."; exit 1
           fi
-      - name: Download rendered formula and manifest
+      - name: Download rendered formula and manifests
         run: |
           mkdir rendered
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir rendered \
-            --pattern raw-mri-data-explorer.rb --pattern raw-mri-data-explorer.json
+            --pattern erebix.rb --pattern erebix.json --pattern raw-mri-data-explorer.json
           version="${TAG#v}"
-          grep -q "releases/download/$TAG/" rendered/raw-mri-data-explorer.rb
-          python3 -c "import json,sys; d=json.load(open('rendered/raw-mri-data-explorer.json')); sys.exit(d['version']!='$version')"
+          grep -q "releases/download/$TAG/" rendered/erebix.rb
+          for manifest in erebix raw-mri-data-explorer; do
+            python3 -c "import json,sys; d=json.load(open('rendered/$manifest.json')); sys.exit(d['version']!='$version')"
+          done
           # The template's maintainer comment is for this repo; the tap keeps only the formula.
-          sed -n '/^class RawMriDataExplorer/,$p' rendered/raw-mri-data-explorer.rb > rendered/formula.rb
+          sed -n '/^class Erebix/,$p' rendered/erebix.rb > rendered/formula.rb
           test -s rendered/formula.rb
       - uses: actions/checkout@v7
         with:
@@ -67,7 +70,20 @@ jobs:
           path: scoop-bucket
       - name: Commit and push changes
         run: |
-          cp rendered/formula.rb homebrew-tap/Formula/raw-mri-data-explorer.rb
+          # Up to 0.3 the formula was raw-mri-data-explorer. Homebrew moves existing
+          # installs to the new name on `brew upgrade` when the old formula file is
+          # gone and formula_renames.json maps the old name to the new one. Other
+          # entries in that file (other Farivar Lab tools) are kept.
+          cp rendered/formula.rb homebrew-tap/Formula/erebix.rb
+          rm -f homebrew-tap/Formula/raw-mri-data-explorer.rb
+          python3 -c 'import json, pathlib
+          path = pathlib.Path("homebrew-tap/formula_renames.json")
+          renames = json.loads(path.read_text()) if path.exists() else {}
+          renames["raw-mri-data-explorer"] = "erebix"
+          path.write_text(json.dumps(renames, indent=2, sort_keys=True) + chr(10))'
+          # Scoop has no renames: the old manifest name keeps installing the
+          # current build (with a note about the new name) so updates continue.
+          cp rendered/erebix.json scoop-bucket/bucket/erebix.json
           cp rendered/raw-mri-data-explorer.json scoop-bucket/bucket/raw-mri-data-explorer.json
           for repo in homebrew-tap scoop-bucket; do
             cd "$GITHUB_WORKSPACE/$repo"
@@ -77,7 +93,7 @@ jobs:
             if git diff --cached --quiet; then
               echo "$repo is already at $TAG"
             else
-              git commit -m "Update Raw MRI Data Explorer to ${TAG#v}" \
+              git commit -m "Update Erebix to ${TAG#v}" \
                 -m "From https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
               git push
               echo "$repo updated to $TAG" >> "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,10 @@
 # Code architecture
 
-Raw MRI Data Explorer is a local Qt desktop application for Siemens Twix RAWDATA.
+Erebix (formerly Raw MRI Data Explorer) is a local Qt desktop application for Siemens Twix RAWDATA.
 Its reader and numerical helpers can be used independently of the desktop UI.
+The Python package keeps its original name, `siemens_explorer`; the display
+name and description live in `siemens_explorer/__init__.py` (`APP_NAME`,
+`APP_DESCRIPTION`).
 
 ## Module map
 
@@ -97,6 +100,9 @@ Reloading assets recolors existing graphics while retaining data, selection,
 zoom, and levels. Root `logo.svg` is the editable source-checkout identity; the
 package has a bundled fallback. Versioned ICO files prevent shortcut icon staleness.
 QSettings stores appearance/window layout separately from raw-data content.
+`preferences.open_settings` copies the store of an earlier application name
+(`LEGACY_APP_NAMES`, e.g. "Raw MRI Data Explorer") into an empty "Erebix" store
+once, so renames keep users' preferences; the old store is left untouched.
 
 ## Verification
 

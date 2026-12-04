@@ -2,13 +2,15 @@
 
 Usage (the release workflow runs this after building the artifacts):
 
-    python tools/render_package_manifests.py --version 0.2.0 \
-        --sdist dist/raw_mri_data_explorer-0.2.0.tar.gz \
-        --windows-zip dist/RawMRIDataExplorer-0.2.0-windows-x64.zip \
+    python tools/render_package_manifests.py --version 0.4.0 \
+        --sdist dist/erebix-0.4.0.tar.gz \
+        --windows-zip dist/Erebix-0.4.0-windows-x64.zip \
         --out dist/
 
-Writes ``raw-mri-data-explorer.rb`` and ``raw-mri-data-explorer.json`` to the
-output directory, ready to copy into the tap and bucket repositories.
+Writes ``erebix.rb`` and ``erebix.json`` to the output directory, ready to copy
+into the tap and bucket repositories, plus ``raw-mri-data-explorer.json``: the
+Scoop manifest under the name used up to 0.3, which installs the same build so
+existing Scoop installs keep updating (Scoop has no package renames).
 """
 
 from __future__ import annotations
@@ -22,7 +24,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = {
-    "raw-mri-data-explorer.rb": ROOT / "packaging" / "homebrew" / "raw-mri-data-explorer.rb.in",
+    "erebix.rb": ROOT / "packaging" / "homebrew" / "erebix.rb.in",
+    "erebix.json": ROOT / "packaging" / "scoop" / "erebix.json.in",
     "raw-mri-data-explorer.json": ROOT / "packaging" / "scoop" / "raw-mri-data-explorer.json.in",
 }
 

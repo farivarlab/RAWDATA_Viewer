@@ -71,11 +71,11 @@ class StartupTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "Windows GUI launcher")
     def test_launcher_uses_pythonw_and_preserves_a_path_with_spaces(self):
         command = r'''
-        $script:RDX_IconBefore = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:RDX_PROJECT_ROOT 'Raw MRI Data Explorer.lnk')).IconLocation
+        $script:RDX_IconBefore = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:RDX_PROJECT_ROOT 'Erebix.lnk')).IconLocation
         function Start-Process {
             [CmdletBinding()]
             param($FilePath, $ArgumentList, $WorkingDirectory, $WindowStyle)
-            $iconAfter = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:RDX_PROJECT_ROOT 'Raw MRI Data Explorer.lnk')).IconLocation
+            $iconAfter = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:RDX_PROJECT_ROOT 'Erebix.lnk')).IconLocation
             @{ executable=$FilePath; arguments=$ArgumentList; directory=$WorkingDirectory; style=$WindowStyle; iconBefore=$script:RDX_IconBefore; iconAfter=$iconAfter } |
                 ConvertTo-Json | Set-Content -LiteralPath $env:RDX_LAUNCH_CAPTURE -Encoding UTF8
         }

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QTableView, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from . import __version__
+from . import APP_DESCRIPTION, APP_NAME, __version__
 from .analysis import COUNTERS, build_cartesian_preview, scans_to_frame
 from .noise import build_noise_preview
 from .reconstruction import NoiseCalibration, estimate_noise_covariance
@@ -106,7 +106,7 @@ class MainWindow(QMainWindow):
         if app.property("explorerTheme") != self.theme_name:
             apply_theme(app, self.theme_name)
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
-        self.setWindowTitle("Raw MRI Data Explorer")
+        self.setWindowTitle(APP_NAME)
         self.setWindowIcon(application_icon())
         self.setObjectName("rawDataExplorer")
         self.setDockNestingEnabled(True)
@@ -470,7 +470,7 @@ class MainWindow(QMainWindow):
         welcome_layout = QVBoxLayout(welcome)
         welcome_layout.setContentsMargins(40, 40, 40, 40)
         welcome_layout.addStretch()
-        title = label("Raw MRI Data Explorer", "welcomeTitle")
+        title = label(APP_NAME, "welcomeTitle")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         welcome_layout.addWidget(title)
         intro = label("Open or drop a Siemens Twix .dat file.", "muted", True)
@@ -1092,7 +1092,7 @@ class MainWindow(QMainWindow):
         self._buffer_changed()
         self._update_overview()
         self.dataset_header.setText(f"{self.source_name}  |  {self.twix.format}  |  {size_label(self.twix.size)}  |  {self.measurement.protocol_name or 'Unnamed protocol'}")
-        self.setWindowTitle(f"{self.source_name} — Raw MRI Data Explorer")
+        self.setWindowTitle(f"{self.source_name} — {APP_NAME}")
         warnings = list(dict.fromkeys([*self.measurement.warnings, *self.scan_index.warnings]))
         if warnings:
             self.notice.setText("\n".join(warnings))
@@ -1764,7 +1764,7 @@ class MainWindow(QMainWindow):
         self.dataset_header.setText("No dataset open  |  Siemens MRI Twix VB / VD / VE")
         self.dataset_header.setToolTip("")
         self.notice.hide()
-        self.setWindowTitle("Raw MRI Data Explorer")
+        self.setWindowTitle(APP_NAME)
         self._set_enabled()
         self._message("Dataset closed")
         return True
@@ -1837,10 +1837,10 @@ class MainWindow(QMainWindow):
 
     def about(self):
         dialog = QMessageBox(self)
-        dialog.setWindowTitle("About Raw MRI Data Explorer")
+        dialog.setWindowTitle(f"About {APP_NAME}")
         dialog.setIconPixmap(application_icon().pixmap(48, 48))
         dialog.setTextFormat(Qt.TextFormat.PlainText)
-        dialog.setText(f"Raw MRI Data Explorer {__version__}\n\nNot For Diagnostic Use\n\nTarget: Siemens Twix RAWDATA (.dat), VB and VD/VE.\nNative Python / Qt viewer for read-only inspection, individual receive channels, and Cartesian quick looks.\n\nSequence-specific reconstruction and scanner image orientation are not applied.")
+        dialog.setText(f"{APP_NAME} {__version__}\n{APP_DESCRIPTION}\n\nFormerly Raw MRI Data Explorer.\n\nNot For Diagnostic Use\n\nTarget: Siemens Twix RAWDATA (.dat), VB and VD/VE.\nNative Python / Qt viewer for read-only inspection, individual receive channels, and Cartesian quick looks.\n\nSequence-specific reconstruction and scanner image orientation are not applied.")
         dialog.exec()
 
     def dragEnterEvent(self, event):
