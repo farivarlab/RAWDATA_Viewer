@@ -31,7 +31,7 @@ Captured from a Siemens phantom test file. Local paths and identifying fields ar
 
 **Linux (x86-64):** download `RawMRIDataExplorer-<version>-linux-x86_64.tar.gz`, extract it, and run `./install.sh` inside the folder. It installs into `~/.local` (no root needed), adds an applications-menu entry and the `raw-mri-data-explorer` command; `./install.sh --uninstall` removes it. You can also run `app/raw-mri-data-explorer` directly without installing. Qt needs the usual desktop libraries; on Debian/Ubuntu, `sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0` covers a minimal system. Built on Ubuntu 22.04, so glibc 2.35 or newer is required.
 
-Package managers, once the tap and bucket are published:
+Package managers:
 
 ```sh
 # macOS (Homebrew)

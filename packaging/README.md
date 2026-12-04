@@ -38,29 +38,29 @@ is a Git repo of JSON manifests, the same way a tap is a Git repo of formulae).
    and manifest only work once the release is public.
 5. Copy the rendered files into the distribution repos (below).
 
-## One-time setup of the tap and bucket
+## Tap and bucket
 
-Create two public repos under the `farivarlab` organization:
+The distribution repos are
+[farivarlab/homebrew-tap](https://github.com/farivarlab/homebrew-tap) and
+[farivarlab/scoop-bucket](https://github.com/farivarlab/scoop-bucket). After
+publishing a release, copy its rendered files into them and push; each repo's
+CI then installs the new version to check it.
 
-- **`homebrew-tap`**: put the rendered formula at `Formula/raw-mri-data-explorer.rb`.
-  Users install with:
+- `raw-mri-data-explorer.rb` → `homebrew-tap/Formula/raw-mri-data-explorer.rb`
 
   ```sh
   brew install farivarlab/tap/raw-mri-data-explorer
-  raw-mri-data-explorer path/to/meas.dat
   ```
 
-- **`scoop-bucket`**: put the rendered manifest at `bucket/raw-mri-data-explorer.json`.
-  Users install with:
+- `raw-mri-data-explorer.json` → `scoop-bucket/bucket/raw-mri-data-explorer.json`
 
   ```powershell
   scoop bucket add farivarlab https://github.com/farivarlab/scoop-bucket
   scoop install farivarlab/raw-mri-data-explorer
   ```
 
-  Scoop adds a Start-menu shortcut. The manifest's `checkver`/`autoupdate`
-  blocks let `scoop`'s Excavator action, or a maintainer running
-  `checkver.ps1 -u`, pick up later releases without editing by hand.
+  The manifest's `checkver`/`autoupdate` blocks also let Scoop's
+  `checkver.ps1 -u` pick up a new release on its own.
 
 ## Local builds
 
