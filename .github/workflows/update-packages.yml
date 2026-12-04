@@ -1,0 +1,85 @@
+name: Update package managers
+
+# When a release is published (not while it is a draft, whose download URLs
+# are not public yet), copy its rendered Homebrew formula and Scoop manifest
+# into farivarlab/homebrew-tap and farivarlab/scoop-bucket. Each of those repos
+# then installs the new version in its own CI.
+#
+# Needs the PACKAGE_REPOS_TOKEN secret: a fine-grained personal access token
+# (resource owner farivarlab, repositories homebrew-tap and scoop-bucket,
+# permission Contents: read and write). See packaging/README.md.
+#
+# Note: a release published by a workflow's GITHUB_TOKEN does not trigger
+# other workflows. Publish releases from the GitHub UI or `gh release edit
+# --draft=false`, or run this workflow manually with the tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to push to the tap and bucket, e.g. v0.3.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-packages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Pre-releases stay out of the package managers.
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check for the push token
+        env:
+          PUSH_TOKEN: ${{ secrets.PACKAGE_REPOS_TOKEN }}
+        run: |
+          if [ -z "$PUSH_TOKEN" ]; then
+            echo "::error::Add the PACKAGE_REPOS_TOKEN secret (see packaging/README.md)."; exit 1
+          fi
+      - name: Download rendered formula and manifest
+        run: |
+          mkdir rendered
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir rendered \
+            --pattern raw-mri-data-explorer.rb --pattern raw-mri-data-explorer.json
+          version="${TAG#v}"
+          grep -q "releases/download/$TAG/" rendered/raw-mri-data-explorer.rb
+          python3 -c "import json,sys; d=json.load(open('rendered/raw-mri-data-explorer.json')); sys.exit(d['version']!='$version')"
+          # The template's maintainer comment is for this repo; the tap keeps only the formula.
+          sed -n '/^class RawMriDataExplorer/,$p' rendered/raw-mri-data-explorer.rb > rendered/formula.rb
+          test -s rendered/formula.rb
+      - uses: actions/checkout@v7
+        with:
+          repository: farivarlab/homebrew-tap
+          token: ${{ secrets.PACKAGE_REPOS_TOKEN }}
+          path: homebrew-tap
+      - uses: actions/checkout@v7
+        with:
+          repository: farivarlab/scoop-bucket
+          token: ${{ secrets.PACKAGE_REPOS_TOKEN }}
+          path: scoop-bucket
+      - name: Commit and push changes
+        run: |
+          cp rendered/formula.rb homebrew-tap/Formula/raw-mri-data-explorer.rb
+          cp rendered/raw-mri-data-explorer.json scoop-bucket/bucket/raw-mri-data-explorer.json
+          for repo in homebrew-tap scoop-bucket; do
+            cd "$GITHUB_WORKSPACE/$repo"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "$repo is already at $TAG"
+            else
+              git commit -m "Update Raw MRI Data Explorer to ${TAG#v}" \
+                -m "From https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+              git push
+              echo "$repo updated to $TAG" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done

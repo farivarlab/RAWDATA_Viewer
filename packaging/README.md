@@ -36,17 +36,48 @@ is a Git repo of JSON manifests, the same way a tap is a Git repo of formulae).
    workflow artifacts, but no release is created.
 4. Review the draft release and publish it. The download URLs in the formula
    and manifest only work once the release is public.
-5. Copy the rendered files into the distribution repos (below).
+5. Publishing triggers `.github/workflows/update-packages.yml`, which pushes
+   the rendered formula and manifest to the tap and bucket (below).
 
 ## Tap and bucket
 
 The distribution repos are
 [farivarlab/homebrew-tap](https://github.com/farivarlab/homebrew-tap) and
-[farivarlab/scoop-bucket](https://github.com/farivarlab/scoop-bucket). After
-publishing a release, copy its rendered files into them and push; each repo's
-CI then installs the new version to check it.
+[farivarlab/scoop-bucket](https://github.com/farivarlab/scoop-bucket).
 
-- `raw-mri-data-explorer.rb` → `homebrew-tap/Formula/raw-mri-data-explorer.rb`
+When a release is **published** (drafts and pre-releases are skipped),
+`update-packages.yml` downloads its rendered `raw-mri-data-explorer.rb` and
+`raw-mri-data-explorer.json`, commits them to the two repos, and pushes. Each
+repo's CI then installs the new version to check it. To push an existing
+release again, run **Actions → Update package managers → Run workflow** with
+its tag; a repo that is already current is left unchanged.
+
+A release published by a workflow's own `GITHUB_TOKEN` does not trigger other
+workflows, so publish from the GitHub UI or with `gh release edit TAG
+--draft=false` (as yourself), or run the workflow manually afterwards.
+
+### One-time token setup
+
+The workflow pushes with the `PACKAGE_REPOS_TOKEN` repository secret, because
+the built-in `GITHUB_TOKEN` cannot write to other repositories.
+
+1. Create a fine-grained personal access token at
+   **GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token**:
+   - Resource owner: **farivarlab**
+   - Repository access: **Only select repositories** → `homebrew-tap`, `scoop-bucket`
+   - Repository permissions: **Contents: Read and write** (Metadata: read-only is added automatically)
+   - Expiration: as your organization allows; note the date, since the
+     workflow fails with an authentication error once it expires.
+2. Save it as a secret of this repository, either under **Settings → Secrets
+   and variables → Actions → New repository secret** (name
+   `PACKAGE_REPOS_TOKEN`) or with `gh secret set PACKAGE_REPOS_TOKEN --repo
+   farivarlab/RAWDATA_Viewer` and paste the token when prompted.
+3. Check it: run **Update package managers** manually with the latest tag.
+   It should report both repos as already current.
+
+If the token is missing or expired, copy the two files by hand:
+
+- `raw-mri-data-explorer.rb` → `homebrew-tap/Formula/raw-mri-data-explorer.rb` (keep from the `class` line down)
 
   ```sh
   brew install farivarlab/tap/raw-mri-data-explorer
