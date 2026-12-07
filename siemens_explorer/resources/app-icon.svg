@@ -5,7 +5,32 @@
    viewBox="0 0 32 32"
    version="1.1"
    id="svg1"
-   xmlns="http://www.w3.org/2000/svg">
+   sodipodi:docname="logo.svg"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="16"
+     inkscape:cx="4.15625"
+     inkscape:cy="12.28125"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
   <title
      id="title1">Erebix</title>
   <desc
@@ -18,7 +43,7 @@
      height="30"
      ry="8.7077408"
      fill="#202020"
-     style="stroke:#536ab6;stroke-width:1.46399;stroke-opacity:1" />
+     style="stroke:#8746ff;stroke-width:1.46399;stroke-opacity:1" />
   <path
      id="back-frame"
      d="M 8,24 H 6 V 6 h 18 v 2"
@@ -39,7 +64,8 @@
      style="stroke:#86aaaa;stroke-width:0.3;stroke-linecap:butt;stroke-dasharray:0.3,0.3" />
   <path
      id="sinc-pulse"
-     d="M 9.8,18.5 H 11.455 L 13.139,15.34 15.059,22.348 17,11.3 19.187,22.332 21.32,15.62 22.76,18.5 H 24.2"
+     d="m 9.8,18.5 c 0,0 1.137256,0.451717 1.655,0 0.517744,-0.451717 1.172791,-3.186463 1.684,-3.16 0.511209,0.02646 1.19109,7.01826 1.92,7.008 C 15.78791,22.33774 16.202876,11.278552 17,11.3 c 0.797124,0.02145 1.318465,11.018699 2.187,11.032 0.868535,0.0133 1.568592,-6.733853 2.133,-6.712 0.564408,0.02185 1.074716,2.409217 1.44,2.88 0.365284,0.470783 1.44,0 1.44,0"
      fill="none"
-     style="stroke:#dddddd;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round" />
+     style="stroke:#dddddd;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+     sodipodi:nodetypes="czzzzzzzc" />
 </svg>

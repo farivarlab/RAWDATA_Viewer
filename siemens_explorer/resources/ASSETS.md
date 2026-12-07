@@ -27,7 +27,7 @@ matching color from JSON. Spacing, padding, borders, corner radii, and control
 sizes are editable directly in QSS. Arrow path tokens and `%(checkmark)s` are
 provided automatically. Keep the exact token spelling and balanced rule braces.
 
-For example, change `colors.accent` in `cockpit.json` to adjust its muted teal accent,
+For example, change `colors.accent` in `cockpit.json` to adjust its soft lavender accent,
 or change the `QToolButton, QPushButton` rule in `cockpit.qss` to adjust button
 padding. Keep readable contrast and enough button area for mouse input.
 The one-pixel dock-panel outlines use `colors.border`, including floating windows.

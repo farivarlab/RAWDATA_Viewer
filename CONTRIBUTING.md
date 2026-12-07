@@ -3,7 +3,8 @@
 ## Development setup
 
 Use a 64-bit Python installation and a local virtual environment. Windows is
-the primary desktop platform; CI exercises Python 3.12 and 3.13 on Windows.
+the primary desktop platform; CI exercises Python 3.12 and 3.13 on Windows
+and Python 3.12 on macOS.
 
 ```powershell
 py -3 -m venv .venv

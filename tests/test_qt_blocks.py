@@ -220,8 +220,8 @@ class DataBlocksTests(unittest.TestCase):
         raw = self.widget.raw
         stored_scans = self.widget.scans
         selected = self.widget._channel_items[(selected_scan.index, 2)][0]
-        for theme, canvas, outline in (("cockpit", "#161616", "#d4d4d4"),
-                                       ("modern-light", "#f9f9f9", "#3f3f3f"),
+        for theme, canvas, outline in (("cockpit", "#161616", "#d6ccf5"),
+                                       ("modern-light", "#f9f9f9", "#4b3c80"),
                                        ("light", "#f5f6f7", "#2369a0")):
             self.widget.set_theme(theme)
             _APP.processEvents()

@@ -39,14 +39,15 @@ class BrandingTests(unittest.TestCase):
             self.assertEqual((image.width(), image.height()), (size, size))
             colors = {image.pixelColor(x, y).name() for x in range(size) for y in range(size)}
             self.assertIn("#202020", colors)
-            light_pixels = [image.pixelColor(x, y) for x in range(size) for y in range(size)
-                            if image.pixelColor(x, y).alpha() > 200 and image.pixelColor(x, y).red() > 150]
-            self.assertGreater(len(light_pixels), size // 2)
-            # The pulse and front frame are neutral grey; only the back frame is
-            # tinted (layout shared with the Nyxel logo). A render whose light
-            # strokes all came out tinted would mean the palette was lost.
-            neutral = [color for color in light_pixels if color.red() == color.green() == color.blue()]
-            self.assertGreaterEqual(len(neutral), len(light_pixels) // 4)
+            # The pulse and front frame are light neutral grey; only the outline
+            # and back frame are tinted (layout shared with the Nyxel logo). The
+            # pulse is a thin stroke, so at 16 px it is mostly antialiased grey
+            # rather than full white. Too few grey pixels means the strokes went
+            # missing or the palette was lost (everything came out tinted).
+            grey_strokes = [color for color in (image.pixelColor(x, y) for x in range(size) for y in range(size))
+                            if color.alpha() > 200 and color.red() > 110
+                            and abs(color.red() - color.green()) < 24 and abs(color.green() - color.blue()) < 24]
+            self.assertGreater(len(grey_strokes), size // 2)
             self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
             self.assertGreater(len(colors), 5)
 

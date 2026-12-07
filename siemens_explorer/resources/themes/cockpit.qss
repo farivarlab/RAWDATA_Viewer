@@ -12,8 +12,8 @@ QToolBar { background: %(toolbar)s; border: none; border-bottom: 1px solid %(bor
 QToolBar::separator { width: 1px; background: %(border)s; margin: 4px; }
 QToolButton, QPushButton { color: %(text)s; background: %(control)s; border: 1px solid %(border)s; border-radius: 0; padding: 4px 8px; min-height: 18px; }
 QToolButton[captionButton="true"], QToolButton#windowSystemIcon, QTabBar QToolButton { min-height: 0; }
-QToolButton:hover, QPushButton:hover { background: %(hover)s; border-color: %(muted)s; }
-QToolButton:pressed, QPushButton:pressed, QToolButton:checked { background: %(selected)s; border-color: %(accent)s; }
+QToolButton:hover, QPushButton:hover { background: %(hover)s; color: %(selected_text)s; border-color: %(muted)s; }
+QToolButton:pressed, QPushButton:pressed, QToolButton:checked { background: %(selected)s; color: %(selected_text)s; border-color: %(accent)s; }
 QToolButton:disabled, QPushButton:disabled { color: %(disabled)s; border-color: %(divider)s; background: %(panel)s; }
 QPushButton:default { border-color: %(accent)s; }
 QToolButton::up-arrow { image: url("%(arrow_up)s"); width: 7px; height: 4px; }
@@ -59,7 +59,7 @@ QHeaderView::section { background: %(control)s; color: %(muted)s; padding: 4px; 
 QTableCornerButton::section { background: %(control)s; border: none; border-bottom: 1px solid %(border)s; }
 QTabWidget::pane { border: 1px solid %(border)s; top: -1px; background: %(panel)s; }
 QTabBar::tab { background: %(tab_inactive)s; color: %(tab_text)s; font-weight: normal; padding: 6px 11px; border: 1px solid %(border)s; border-top-left-radius: 0; border-top-right-radius: 0; margin: 3px 1px 0 0; }
-QTabBar::tab:!selected:hover { background: %(tab_hover)s; color: %(text)s; border-color: %(muted)s; }
+QTabBar::tab:!selected:hover { background: %(tab_hover)s; color: %(selected_text)s; border-color: %(muted)s; }
 QTabBar::tab:selected { background: %(panel)s; color: %(text)s; border-top: 2px solid %(accent)s; border-bottom: 1px solid %(panel)s; padding-top: 8px; margin-top: 0; font-weight: 600; }
 QLabel#sliderEndpoint { color: %(muted)s; font-size: 8pt; }
 QLabel#section { color: %(muted)s; font-weight: 600; padding: 2px 0; border: none; }

@@ -5,6 +5,7 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -53,6 +54,31 @@ class ThemeAssetTests(unittest.TestCase):
             self.assertIn(assets.colors["caption_text"], assets.caption_stylesheet)
             self.assertEqual(theme_stylesheet(name), assets.stylesheet)
             self.assertTrue(all(key in assets.colors for key in ("plot_background", "block_noise", "glyph_foreground")))
+
+    def test_modern_highlights_use_black_or_white_text_with_strong_contrast(self):
+        def luminance(value):
+            channels = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            red, green, blue = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+        def contrast(first, second):
+            light, dark = sorted((luminance(first), luminance(second)), reverse=True)
+            return (light + 0.05) / (dark + 0.05)
+
+        for name in ("cockpit", "modern-light"):
+            colors = theme_colors(name)
+            text = colors["selected_text"]
+            # Selections, menus, pressed buttons and hovered controls all draw
+            # selected_text, so it must be pure black or white, whichever reads
+            # better on every one of those fills (WCAG AAA is 7:1).
+            self.assertIn(text, ("#000000", "#ffffff"), name)
+            for fill in ("selected", "hover", "tab_hover"):
+                other = "#000000" if text == "#ffffff" else "#ffffff"
+                self.assertGreaterEqual(contrast(text, colors[fill]), 7, f"{name} {fill}")
+                self.assertGreater(contrast(text, colors[fill]), contrast(other, colors[fill]), f"{name} {fill}")
+        stylesheet = theme_stylesheet("cockpit")
+        for rule in ("QToolButton:hover, QPushButton:hover", "QTabBar::tab:!selected:hover", "QMenu::item:selected"):
+            self.assertRegex(stylesheet, re.escape(rule) + r"[^{]*\{[^}]*color: #ffffff")
 
     def test_palette_font_and_stylesheet_edits_are_loaded_fresh_without_python_changes(self):
         self.document["colors"]["window"] = "#112233"

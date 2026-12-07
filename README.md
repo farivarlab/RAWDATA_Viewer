@@ -1,6 +1,6 @@
 # Erebix — Siemens Twix raw data viewer
 
-**Erebix** (formerly *Raw MRI Data Explorer*) is a native desktop program built with **Python, Qt (PySide6), NumPy, and pyqtgraph**. Its target is **Siemens MRI Twix RAWDATA (`.dat`)**, including VB and VD/VE files. It is not a general-purpose reader for every vendor's raw MRI format. The default **Modern dark** theme uses compact charcoal panels, restrained teal accents, and thin dock outlines. **Modern light** provides the same layout in soft whites and grays. Classic 90s light and dark themes are also available. Files are opened read-only and processed on this computer.
+**Erebix** (formerly *Raw MRI Data Explorer*) is a native desktop program built with **Python, Qt (PySide6), NumPy, and pyqtgraph**. Its target is **Siemens MRI Twix RAWDATA (`.dat`)**, including VB and VD/VE files. It is not a general-purpose reader for every vendor's raw MRI format. The default **Modern dark** theme uses compact charcoal panels, soft lavender highlights that match the purple outline of the logo, and thin dock outlines. Highlighted text is pure white or black, whichever reads better. **Modern light** provides the same layout in soft whites and grays. Classic 90s light and dark themes are also available. Files are opened read-only and processed on this computer.
 
 The name comes from Erebus, darkness in Greek myth and the sibling of Nyx (night): Erebix shows the raw k-space data that its companion DICOM viewer, [Nyxel](https://github.com/farivarlab/DICOM_Viewer), displays as images.
 
@@ -216,7 +216,7 @@ with TwixFile("measurement.dat") as raw:
 .\.venv\Scripts\python.exe tools/run_tests.py
 ```
 
-The runner executes each test module in a separate process to isolate Qt application state. Tests cover binary layout variants, multiple measurements, payloads and physical channel IDs, evaluation flags, truncated input, index limits, protocol extraction, FFT recovery, reflection, duplicate averaging, missing lines, mixed groups, allocation guards, and desktop controls/exports. GitHub Actions runs the suite on Windows with Python 3.12 and 3.13 and builds the Python distributions.
+The runner executes each test module in a separate process to isolate Qt application state. Tests cover binary layout variants, multiple measurements, payloads and physical channel IDs, evaluation flags, truncated input, index limits, protocol extraction, FFT recovery, reflection, duplicate averaging, missing lines, mixed groups, allocation guards, and desktop controls/exports. GitHub Actions runs the suite on Windows with Python 3.12 and 3.13 and on macOS with Python 3.12, and builds the Python distributions. Releases are built and smoke-tested on Windows, macOS and Linux.
 
 ## Development and license
 

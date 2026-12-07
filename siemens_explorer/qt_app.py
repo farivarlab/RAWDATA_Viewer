@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QTableView, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from . import APP_DESCRIPTION, APP_NAME, __version__
+from . import APP_DESCRIPTION, APP_NAME, APP_TITLE, __version__
 from .analysis import COUNTERS, build_cartesian_preview, scans_to_frame
 from .noise import build_noise_preview
 from .reconstruction import NoiseCalibration, estimate_noise_covariance
@@ -106,7 +106,7 @@ class MainWindow(QMainWindow):
         if app.property("explorerTheme") != self.theme_name:
             apply_theme(app, self.theme_name)
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
-        self.setWindowTitle(APP_NAME)
+        self.setWindowTitle(APP_TITLE)
         self.setWindowIcon(application_icon())
         self.setObjectName("rawDataExplorer")
         self.setDockNestingEnabled(True)
@@ -1092,7 +1092,6 @@ class MainWindow(QMainWindow):
         self._buffer_changed()
         self._update_overview()
         self.dataset_header.setText(f"{self.source_name}  |  {self.twix.format}  |  {size_label(self.twix.size)}  |  {self.measurement.protocol_name or 'Unnamed protocol'}")
-        self.setWindowTitle(f"{self.source_name} — {APP_NAME}")
         warnings = list(dict.fromkeys([*self.measurement.warnings, *self.scan_index.warnings]))
         if warnings:
             self.notice.setText("\n".join(warnings))
@@ -1764,7 +1763,7 @@ class MainWindow(QMainWindow):
         self.dataset_header.setText("No dataset open  |  Siemens MRI Twix VB / VD / VE")
         self.dataset_header.setToolTip("")
         self.notice.hide()
-        self.setWindowTitle(APP_NAME)
+        self.setWindowTitle(APP_TITLE)
         self._set_enabled()
         self._message("Dataset closed")
         return True

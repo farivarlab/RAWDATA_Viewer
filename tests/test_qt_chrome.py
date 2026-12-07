@@ -37,7 +37,9 @@ class ClassicChromeTests(unittest.TestCase):
         self.assertTrue(window.windowFlags() & Qt.WindowType.FramelessWindowHint)
         self.assertTrue(window.title_bar.isVisible())
         self.assertEqual(len(window.menuBar().actions()), 4)
-        window.setWindowTitle("measurement.dat — Erebix")
+        self.assertEqual(window.windowTitle(), "Erebix · Raw MRI Data Explorer")
+        self.assertEqual(window.title_bar.title.text(), window.windowTitle())
+        window.setWindowTitle("Erebix · another title")
         self.assertEqual(window.title_bar.title.text(), window.windowTitle())
         self.assertEqual(window.title_bar.title.toolTip(), window.windowTitle())
 
